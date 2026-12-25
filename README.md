@@ -1,60 +1,56 @@
 ## 🏗️ System Architecture
 
 ```mermaid
-flowchart LR
-    A(["💡 Research Topic"])
+flowchart TD
+    A(["💡 User Input<br/>Research Topic"])
 
     subgraph P1["PHASE 1: INFORMATION RETRIEVAL"]
-        direction TB
         B["🔍 Search Agent<br/>LangChain create_agent"]
-        C["🌐 Tavily Search API<br/>Real-Time Web Search"]
+        C["🌐 Tool 1: Tavily Search API<br/>Real-Time Web Search"]
         D[("📦 Search Results<br/>search_content")]
-        B <-->|Search| C
+        B <-->|Search Query / Results| C
         B --> D
     end
 
-    subgraph P2["PHASE 2: CONTENT EXTRACTION"]
-        direction TB
+    subgraph P2["PHASE 2: CONTENT EXTRACTION & ANALYSIS"]
         E["📖 Reader Agent<br/>LangChain create_agent"]
-        F["🛠️ Web Scraper<br/>Requests + BeautifulSoup"]
-        G["Trafilatura"]
-        H["Readability"]
-        I["BeautifulSoup"]
-        J[("📦 Scraped Content<br/>reader_result")]
-
-        E <-->|Scrape URLs| F
-        F --> G
-        G -.->|Fallback| H
-        H -.->|Fallback| I
-        G --> J
-        H --> J
-        I --> J
+        F["🛠️ Tool 2: Web Scraper<br/>Requests + BeautifulSoup"]
+        F1["Trafilatura Extraction"]
+        F2["Readability Fallback"]
+        F3["BeautifulSoup Fallback"]
+        G[("📦 Scraped Research Content<br/>reader_result")]
+        
+        E <-->|URLs / Extracted Content| F
+        F --> F1
+        F1 -.->|Fallback| F2
+        F2 -.->|Fallback| F3
+        F1 --> G
+        F2 --> G
+        F3 --> G
     end
 
-    subgraph P3["PHASE 3: REPORT GENERATION"]
-        direction TB
-        K["✍️ Writer Chain<br/>Groq LLM"]
-        L["📄 Research Report<br/>research_report"]
-        K --> L
+    subgraph P3["PHASE 3: RESEARCH REPORT GENERATION"]
+        H["✍️ Writer Chain<br/>ChatPromptTemplate + Groq LLM"]
+        I["📄 Structured Research Report<br/>research_report"]
+        H --> I
     end
 
     subgraph P4["PHASE 4: QUALITY EVALUATION"]
-        direction TB
-        M["💬 Critic Chain<br/>Groq LLM"]
-        N["📊 Critic Review<br/>Score + Strengths<br/>Issues + Recommendations"]
-        M --> N
+        J["💬 Critic Chain<br/>ChatPromptTemplate + Groq LLM"]
+        K["📊 Research Quality Evaluation<br/>Score + Strengths + Issues<br/>Recommendations + Verdict"]
+        J --> K
     end
 
-    O(["✅ Final Output<br/>Research Report + Critic Review"])
+    L(["✅ Final Pipeline Output<br/>Research Report + Critic Review"])
 
     A --> B
     D --> E
-    J --> K
-    J --> M
-    L --> M
-    D -.->|Source URLs| L
-    L --> O
-    N --> O
+    G --> H
+    D -.->|Source URLs| I
+    G --> J
+    I --> J
+    I --> L
+    K --> L
 
     classDef input fill:#dcfce7,stroke:#16a34a,color:#14532d
     classDef agent fill:#e9d5ff,stroke:#9333ea,color:#581c87
@@ -65,8 +61,8 @@ flowchart LR
 
     class A input
     class B,E agent
-    class C,F,G,H,I tool
-    class D,J state
-    class K,M chain
-    class L,N,O output
+    class C,F,F1,F2,F3 tool
+    class D,G state
+    class H,J chain
+    class I,K,L output
 ```
