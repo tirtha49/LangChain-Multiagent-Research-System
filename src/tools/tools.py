@@ -185,7 +185,7 @@ def web_search(query: str) -> str:
             + "\n".join(formatted_results)
         )
 
-        return output[:10000]
+        return output[:5000]
 
     except Exception as e:
 
@@ -478,7 +478,7 @@ def scrape_url(url: str) -> str:
             f"{formatted_content}"
         )
 
-        return output[:10000]
+        return output[:5000]
 
     except requests.exceptions.Timeout:
 

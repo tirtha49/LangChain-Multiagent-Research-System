@@ -15,10 +15,31 @@ load_dotenv()
 #           MODEL INITIALIZATION
 # ==========================================
 
+# Search and Reader agents
 llm = ChatGroq(
-    model="openai/gpt-oss-20b",
-    temperature=0.5,
-    max_tokens=2000
+    model="openai/gpt-oss-120b",
+    temperature=0.3,
+    max_tokens=1500,
+    reasoning_effort="low",
+    max_retries=6,
+)
+
+# Writer
+writer_llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0.2,
+    max_tokens=3500,
+    reasoning_effort="low",
+    max_retries=6,
+)
+
+# Critic
+critic_llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0.2,
+    max_tokens=1500,
+    reasoning_effort="low",
+    max_retries=6,
 )
 
 
@@ -250,7 +271,7 @@ writer_prompt = ChatPromptTemplate.from_messages([
 
 ])
 
-writer_chain = writer_prompt | llm | StrOutputParser()
+writer_chain = writer_prompt | writer_llm | StrOutputParser()
 
 
 # ==========================================
@@ -404,4 +425,4 @@ critic_prompt = ChatPromptTemplate.from_messages([
 
 ])
 
-critic_chain = critic_prompt | llm | StrOutputParser()
+critic_chain = critic_prompt | critic_llm | StrOutputParser()

@@ -1,6 +1,6 @@
 from src.agents.agents import search_agent, reader_agent, writer_chain, critic_chain
-
-
+import re
+import time
 # ==========================================
 #           INITIALIZE AGENTS
 # ==========================================
@@ -8,6 +8,18 @@ from src.agents.agents import search_agent, reader_agent, writer_chain, critic_c
 search_agent = search_agent()
 reader_agent = reader_agent()
 
+def collect_sources(*responses):
+    sources = {}
+    for response in responses:
+        for msg in response["messages"]:
+            if msg.type == "tool":
+                for title, url in re.findall(
+                    r"Title: (.*)\nSource(?: URL)?: (https?://\S+)", str(msg.content)
+                ):
+                    sources[url] = title
+    return "\n".join(
+        f"[{i}] {title} - {url}" for i, (url, title) in enumerate(sources.items(), 1)
+    )
 
 # ==========================================
 #         MAIN RESEARCH PIPELINE
@@ -82,6 +94,8 @@ def run_research_pipeline(topic: str):
     print("PHASE 2: READER AGENT [scrape-url]")
     print("=" * 60)
 
+    time.sleep(60)    # lets the per-minute token limit reset
+
     reader_response = reader_agent.invoke({
         "messages": [
             {
@@ -108,6 +122,8 @@ def run_research_pipeline(topic: str):
     print("\nReader Agent Completed!")
     print(reader_result)
 
+    source_list = collect_sources(search_response, reader_response)
+    research = f"SOURCES:\n{source_list}\n\nFINDINGS:\n{reader_result}"
 
     # ======================================
     #        PHASE 3: WRITER CHAIN
@@ -117,10 +133,14 @@ def run_research_pipeline(topic: str):
     print("PHASE 3: WRITER CHAIN")
     print("=" * 60)
 
+    time.sleep(60)    # lets the per-minute token limit reset
+
     research_report = writer_chain.invoke({
         "topic": topic,
-        "research": reader_result
+        "research": research
     })
+
+    research_report += f"\n\n# References\n{source_list}"
 
     print("\nResearch Report Generated!")
     print(research_report)
@@ -134,9 +154,11 @@ def run_research_pipeline(topic: str):
     print("PHASE 4: CRITIC CHAIN")
     print("=" * 60)
 
+    time.sleep(60)    # lets the per-minute token limit reset
+
     critic_result = critic_chain.invoke({
         "topic": topic,
-        "research": reader_result,
+        "research": research[:5000],
         "report": research_report
     })
 
