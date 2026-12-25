@@ -17,7 +17,8 @@ load_dotenv()
 
 llm = ChatGroq(
     model="openai/gpt-oss-20b",
-    temperature=0
+    temperature=0.5,
+    max_tokens=2000
 )
 
 
@@ -38,7 +39,7 @@ def search_agent():
 
         Instructions:
         1. Understand the research topic carefully.
-        2. Use the web_search tool to search for relevant information.
+        2. Use the [web_search] tool to search for relevant information.
         3. Prioritize official documentation, research papers,
            GitHub repositories and trusted technical websites.
         4. Identify the most relevant sources.
@@ -75,7 +76,7 @@ def reader_agent():
 
         Instructions:
         1. Identify the URLs provided in the research findings.
-        2. Use scrape_url to extract webpage content.
+        2. Use [scrape_url] to extract webpage content.
         3. Read and analyze the extracted information.
         4. Focus on information relevant to the research topic.
         5. Extract technical concepts, methodologies,

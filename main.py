@@ -1,14 +1,5 @@
-from src.tools.tools import scrape_url, web_search
+from src.pipelines.pipeline import run_research_pipeline
 
-url = "https://www.geeksforgeeks.org/machine-learning/10-must-read-machine-learning-research-papers/"
+topic = "How Cognizant is approaching the AI future?"
 
-result = scrape_url.invoke({"url": url})
-
-print(result)
-
-# result = web_search.invoke({
-#     "query": "Bigg Boss Season 20 winner"
-#     }
-# )
-
-# print(result)
+run_research_pipeline(topic)

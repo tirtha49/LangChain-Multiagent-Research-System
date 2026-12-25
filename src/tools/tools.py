@@ -26,8 +26,8 @@ load_dotenv()
 # ==============================================
 
 tavily = TavilySearch(
-    max_results=5,
-    topic="general"
+    max_results=3,
+    search_depth="basic"
 )
 
 
@@ -166,6 +166,8 @@ def web_search(query: str) -> str:
                 result.get("content") or "No description available"
             )
 
+            content = content[:1000]
+
             # Format individual search result
             formatted_result = (
                 f"Search Result {index}\n\n"
@@ -183,7 +185,7 @@ def web_search(query: str) -> str:
             + "\n".join(formatted_results)
         )
 
-        return output[:15000]
+        return output[:10000]
 
     except Exception as e:
 
@@ -458,13 +460,7 @@ def scrape_url(url: str) -> str:
             if paragraph.strip()
         ]
 
-        formatted_content = "\n\n".join(
-            f"Paragraph {index}:\n{paragraph}"
-            for index, paragraph in enumerate(
-                paragraphs,
-                start=1
-            )
-        )
+        formatted_content = "\n\n".join(paragraphs)
 
         # ------------------------------------------
         # STEP 10: FINAL HUMAN-READABLE REPORT
@@ -482,7 +478,7 @@ def scrape_url(url: str) -> str:
             f"{formatted_content}"
         )
 
-        return output[:15000]
+        return output[:10000]
 
     except requests.exceptions.Timeout:
 

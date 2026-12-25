@@ -1,0 +1,157 @@
+from src.agents.agents import search_agent, reader_agent, writer_chain, critic_chain
+
+
+# ==========================================
+#           INITIALIZE AGENTS
+# ==========================================
+
+search_agent = search_agent()
+reader_agent = reader_agent()
+
+
+# ==========================================
+#         MAIN RESEARCH PIPELINE
+# ==========================================
+
+def run_research_pipeline(topic: str):
+
+    """
+    Execute the complete multi-agent research pipeline.
+
+    Workflow:
+        1. Search Agent
+        2. Reader Agent
+        3. Writer Chain
+        4. Critic Chain
+
+    Args:
+        topic (str): Research topic provided by the user.
+
+    Returns:
+        dict: Complete research pipeline results.
+    """
+
+    if not topic or not topic.strip():
+        raise ValueError("Research topic cannot be empty.")
+
+    # ======================================
+    #         PHASE 1: SEARCH AGENT
+    # ======================================
+
+    print("\n" + "=" * 60)
+    print("PHASE 1: SEARCH AGENT [web_search]")
+    print("=" * 60)
+
+    search_response = search_agent.invoke({
+        "messages": [
+            {
+                "role": "user",
+                "content": f"""
+                Research Topic: {topic}
+
+                Find relevant, reliable and up-to-date
+                information about this topic.
+
+                Return important findings and source URLs.
+                """
+            }
+        ]
+    })
+
+    search_result = search_response["messages"][-1].content
+
+    search_content = ""
+
+    if search_result:
+        search_content = str(search_result).strip()
+
+    if not search_content:
+        search_content = "No relevant search content was retrieved."
+
+    search_content = search_content[:6000]
+
+    print("\nSearch Agent Completed!")
+    print(search_content)
+
+
+    # ======================================
+    #         PHASE 2: READER AGENT
+    # ======================================
+
+    print("\n" + "=" * 60)
+    print("PHASE 2: READER AGENT [scrape-url]")
+    print("=" * 60)
+
+    reader_response = reader_agent.invoke({
+        "messages": [
+            {
+                "role": "user",
+                "content": f"""
+                Research Topic: {topic}
+
+                Search Agent Findings:
+                {search_content}
+
+                Read the relevant URLs using the [scrape_url] tool.
+
+                Extract, analyze and organize the important
+                technical information from the sources.
+
+                Preserve the original source URLs.
+                """
+            }
+        ]
+    })
+
+    reader_result = reader_response["messages"][-1].content
+
+    print("\nReader Agent Completed!")
+    print(reader_result)
+
+
+    # ======================================
+    #        PHASE 3: WRITER CHAIN
+    # ======================================
+
+    print("\n" + "=" * 60)
+    print("PHASE 3: WRITER CHAIN")
+    print("=" * 60)
+
+    research_report = writer_chain.invoke({
+        "topic": topic,
+        "research": reader_result
+    })
+
+    print("\nResearch Report Generated!")
+    print(research_report)
+
+
+    # ======================================
+    #        PHASE 4: CRITIC CHAIN
+    # ======================================
+
+    print("\n" + "=" * 60)
+    print("PHASE 4: CRITIC CHAIN")
+    print("=" * 60)
+
+    critic_result = critic_chain.invoke({
+        "topic": topic,
+        "research": reader_result,
+        "report": research_report
+    })
+
+    print("\nCritic Evaluation Completed!")
+    print(critic_result)
+
+
+    # ======================================
+    #        FINAL PIPELINE OUTPUT
+    # ======================================
+
+    return {
+        "topic": topic,
+        "search_results": search_result,
+        "reader_findings": reader_result,
+        "research_report": research_report,
+        "critic_review": critic_result
+    }
